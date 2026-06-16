@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: plataforma-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-plataforma}
+      POSTGRES_USER: ${POSTGRES_USER:-plataforma}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-plataforma}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-plataforma} -d ${POSTGRES_DB:-plataforma}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    image: plataforma:1.0.0
+    container_name: plataforma-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-plataforma}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-plataforma}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-plataforma}
+      # Segredo do JWT (>= 32 bytes). Troque em produção.
+      APP_JWT_SECRET: ${APP_JWT_SECRET:-troque-este-segredo-de-no-minimo-32-bytes-em-producao}
+      # URL pública usada nos back_urls do checkout
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8081}
+      # Credenciais Mercado Pago (deixe vazio para usar o gateway simulado/mock)
+      MP_ACCESS_TOKEN: ${MP_ACCESS_TOKEN:-}
+    ports:
+      - "8081:8081"
+    restart: unless-stopped
+
+volumes:
+  pgdata:

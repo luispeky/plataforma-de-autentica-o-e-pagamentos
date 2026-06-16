@@ -1,0 +1,18 @@
+# build
+/target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# ambiente
+.env
+
+# logs / misc
+*.log
+.DS_Store

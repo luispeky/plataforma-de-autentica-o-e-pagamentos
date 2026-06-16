@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: plataforma
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/plataforma}
+    username: ${SPRING_DATASOURCE_USERNAME:plataforma}
+    password: ${SPRING_DATASOURCE_PASSWORD:plataforma}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: false
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+server:
+  port: ${SERVER_PORT:8081}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+# Configurações da aplicação (autenticação e pagamentos)
+app:
+  base-url: ${APP_BASE_URL:http://localhost:8081}
+  jwt:
+    # Chave HMAC usada para assinar os tokens (mínimo 32 bytes / 256 bits).
+    secret: ${APP_JWT_SECRET:troque-este-segredo-de-no-minimo-32-bytes-em-producao}
+    # Validade do token de acesso, em minutos.
+    expiration-minutes: ${APP_JWT_EXPIRATION_MINUTES:1440}
+  mercadopago:
+    # Token de acesso do Mercado Pago. Vazio => usa o gateway simulado (mock).
+    access-token: ${MP_ACCESS_TOKEN:}
+    # Moeda das cobranças (Brasil = BRL).
+    currency: ${MP_CURRENCY:BRL}
